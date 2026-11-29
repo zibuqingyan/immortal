@@ -2,12 +2,12 @@
 
 > 影视元数据 / 订阅 / 刮削管理面板。Docker 一键部署，前端已内置，无需编译。
 >
-> 维护者：**子不轻言** · 当前版本 **2.3.4**
+> 维护者：**子不轻言** · 当前版本 **2.4.8**
 >
 > Docker Hub：**[zibuqingyan/immortal](https://hub.docker.com/r/zibuqingyan/immortal)**
 > [![Docker Pulls](https://img.shields.io/docker/pulls/zibuqingyan/immortal)](https://hub.docker.com/r/zibuqingyan/immortal)
 > [![Docker Version](https://img.shields.io/docker/v/zibuqingyan/immortal?sort=semver)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
-> [![Image Size](https://img.shields.io/docker/image-size/zibuqingyan/immortal/2.3.4)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
+> [![Image Size](https://img.shields.io/docker/image-size/zibuqingyan/immortal/2.4.8)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
 
 ---
 
@@ -36,20 +36,30 @@ immortal 不负责播放，负责「片子进库之前和之后的所有麻烦�
 
 ## 下载
 
-> **架构说明**：2.3.4 目前只提供 **amd64** 镜像（群晖 / 威联通 / 极空间等 x86 机型，以及绝大多数家用 NAS 与服务器）。arm64 机型可继续使用 [2.1.6](https://hub.docker.com/r/zibuqingyan/immortal/tags)，功能差异见下方「版本」表。
+> **架构说明**：2.4.8 目前只提供 **amd64** 镜像（群晖 / 威联通 / 极空间等 x86 机型，以及绝大多数家用 NAS 与服务器）。arm64 机型可继续使用 [2.1.6](https://hub.docker.com/r/zibuqingyan/immortal/tags)，功能差异见下方「版本」表。
 >
-> 2.3.4 **已发布**，并把此前只在本地构建的 2.2.3～2.2.9 一并带上（JavDB 撞限流自动冷却重试、通知多轮重试、监听目录可单独移除）。
+> 2.4.8：**根治 PostgreSQL advisory 事务锁泄漏**——会话异常时强制回滚并归还连接；取源归因写独立短事务、入库后立刻提交，NFO/图片慢 IO 不再抱着写锁；演员同步的 AvBase 网络查询移出写锁；修正解题器地址为实际可用端口。
+>
+> 2.4.7：灵源谱停用开关真正生效、字段屏蔽兼容大小写；接通敕令递归与文件过滤、全局默认重试；溯源录失败可按四态归因；群芳谱完整度改为全体字段填充率；cookies 脱敏下发。
+>
+> 2.4.3：澄清 JavDB 提示——只有 App API 搜索/排行接口要求登录，网页抓取不需要账号；熔断日志区分「接口要求登录」与「接口不可达」。
+>
+> 2.4.2：溯源录与取源台的任务时间、日志时间统一按浏览器本地时区显示，不再慢 8 小时。
+>
+> 2.4.1 / 2.4.0：刮削过程实时可见——任务详情按阶段逐步显示已抓到的标题/演员/海报，日志与报错即时刷新；修复破解组广告串污染标题（如 HMN-915）。
+>
+> 2.3.9：批量重试就地覆盖旧失败记录；修复入库异常误报成功、空数据覆盖、请求失败冒充「没数据」、番号合并丢元数据等问题。
 
 ### 方式一：直接拉镜像（推荐）
 
 ```bash
-docker pull zibuqingyan/immortal:2.3.4
+docker pull zibuqingyan/immortal:2.4.8
 ```
 
-然后 `deploy/docker-compose.yml` 里把 `image:` 改成 `zibuqingyan/immortal:2.3.4`，或本地打 tag：
+然后 `deploy/docker-compose.yml` 里把 `image:` 改成 `zibuqingyan/immortal:2.4.8`，或本地打 tag：
 
 ```bash
-docker tag zibuqingyan/immortal:2.3.4 immortal:2.3.4
+docker tag zibuqingyan/immortal:2.4.8 immortal:2.4.8
 ```
 
 ### 方式二：离线包
@@ -59,8 +69,8 @@ docker tag zibuqingyan/immortal:2.3.4 immortal:2.3.4
 ## 三步启动
 
 ```bash
-docker pull zibuqingyan/immortal:2.3.4
-#   或： gunzip -c immortal-2.3.4-image.tar.gz | docker load
+docker pull zibuqingyan/immortal:2.4.8
+#   或： gunzip -c immortal-2.4.8-image.tar.gz | docker load
 cp .env.example .env && vi .env   # 改 MEDIA_DIR 与 POSTGRES_PASSWORD
 docker compose up -d && docker compose ps
 ```
@@ -112,7 +122,15 @@ NFO 必须与视频同名（`ABC-123.mp4` ↔ `ABC-123.nfo`）。
 
 | 版本 | 要点 |
 |---|---|
-| 2.3.4 | **目录不再锁在 /media、AV 库不再写死库名**：媒体挂载点与库名都因服务器而异，这版把「必须在 /media 下」的路径校验整条去掉，扫描 / 整理 / 空目录清理按实际路径工作；新增设置「媒体库」，从服务器真实库列表勾选 AV 库与观影统计库，留空则自动识别。群芳谱演员数、盈虚鉴统计范围、NFO 演员补全扫描根、整理目标目录默认值、补天阁默认扫描目录一并改为按所选库解析；整理目标目录留空即自动取 AV 库目录 |
+| 2.4.8 | **根治 PostgreSQL advisory 事务锁泄漏**：会话异常时强制回滚、无条件归还连接，不再长期持有 2001001/2001002；取源归因改独立短事务、入库后立刻提交；演员同步的 AvBase 网络查询移到写锁之外；修正解题器地址为实际可用的 FlareSolverr 端口 |
+| 2.4.7 | 灵源谱停用开关与字段屏蔽大小写兼容；修复取源顺序/字段绑定二选一被清空；接通敕令递归与文件过滤；溯源录失败返回 fail_reason/fail_stage；群芳谱完整度按全体字段填充率、首开后台建索引；cookies 脱敏、设置键白名单、今日按北京时间 |
+| 2.4.5 | 修复敕令坛重跑、群芳谱同步 Emby、清理空目录、任务暂停/取消/续跑落库等问题；收紧路径安全；修复多版本清理连坐删除保留版本 NFO/字幕 |
+| 2.4.4 | JavDB App API 改为直连，去掉无谓代理延迟（实测直连 0.5~2.5s、代理 8~9s） |
+| 2.4.3 | 澄清 JavDB 提示：只有 App API 搜索/排行接口要求登录，网页抓取不需要账号 |
+| 2.4.2 | 溯源录 / 取源台时间统一按浏览器本地时区显示 |
+| 2.4.1 | 修复实时进度首帧，阶段演进全程高亮 |
+| 2.4.0 | **刮削可靠性修复**：批量重试改为就地覆盖原任务行，旧失败记录不再残留列表；修复入库异常被吞仍误报成功、空演员/标签覆盖已有数据、请求失败（登录失效/限流/5xx）冒充「没数据」；番号合并补齐演员/图片/简介继承与撤销校验；多版本清理带走同名 NFO/字幕；任务状态回写更稳健、定时任务 ID 稳定防重复装载 |
+| 2.3.8 | **目录不再锁在 /media、AV 库不再写死库名**：媒体挂载点与库名都因服务器而异，这版把「必须在 /media 下」的路径校验整条去掉，扫描 / 整理 / 空目录清理按实际路径工作；新增设置「媒体库」，从服务器真实库列表勾选 AV 库与观影统计库，留空则自动识别。群芳谱演员数、盈虚鉴统计范围、NFO 演员补全扫描根、整理目标目录默认值、补天阁默认扫描目录一并改为按所选库解析；整理目标目录留空即自动取 AV 库目录 |
 | 2.2.9 | **修「删掉的监听目录又回来」**：改监听配置时只写了库，正在运行的监听器没重启，仍按旧目录工作，界面轮询把旧目录读回来；现在先停再起并等旧线程退出，顺带避免两个监听器重复刮同一部片 |
 | 2.2.8 | **刮削监听支持单独移除目录**：每个目录后带 ×，点一下即从监听列表移除；展开「配置」自动回填当前目录，改动标黄提示，点「应用并重启」生效。此前目录只能整组重填、列表还是只读的 |
 | 2.2.7 | **JavDB 请求间隔自适应**：撞一次限流就放宽一半、连续 20 次顺利再慢慢收回。实测同一出口 IP 间隔 1.8 秒第 20 条被掐、3.9 秒第 11 条也被掐，站点按滚动窗口记分，固定间隔治不了 |
