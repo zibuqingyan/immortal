@@ -2,12 +2,12 @@
 
 > 影视元数据 / 订阅 / 刮削管理面板。Docker 一键部署，前端已内置，无需编译。
 >
-> 维护者：**子不轻言** · 当前版本 **2.4.8**
+> 维护者：**子不轻言** · 当前版本 **2.4.12**
 >
 > Docker Hub：**[zibuqingyan/immortal](https://hub.docker.com/r/zibuqingyan/immortal)**
 > [![Docker Pulls](https://img.shields.io/docker/pulls/zibuqingyan/immortal)](https://hub.docker.com/r/zibuqingyan/immortal)
 > [![Docker Version](https://img.shields.io/docker/v/zibuqingyan/immortal?sort=semver)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
-> [![Image Size](https://img.shields.io/docker/image-size/zibuqingyan/immortal/2.4.8)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
+> [![Image Size](https://img.shields.io/docker/image-size/zibuqingyan/immortal/2.4.12)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
 
 ---
 
@@ -36,7 +36,11 @@ immortal 不负责播放，负责「片子进库之前和之后的所有麻烦�
 
 ## 下载
 
-> **架构说明**：2.4.8 目前只提供 **amd64** 镜像（群晖 / 威联通 / 极空间等 x86 机型，以及绝大多数家用 NAS 与服务器）。arm64 机型可继续使用 [2.1.6](https://hub.docker.com/r/zibuqingyan/immortal/tags)，功能差异见下方「版本」表。
+> **架构说明**：2.4.12 目前只提供 **amd64** 镜像（群晖 / 威联通 / 极空间等 x86 机型，以及绝大多数家用 NAS 与服务器）。arm64 机型可继续使用 [2.1.6](https://hub.docker.com/r/zibuqingyan/immortal/tags)，功能差异见下方「版本」表。
+>
+> 2.4.12：修复 Wikidata 站点链接 URL 拼接（sitelink 只有 title 没有 url，改用 title 自拼），演员中文简介彻底打通。2.4.10/2.4.11 补了代理回退、键名与 URL 解析。
+>
+> 2.4.9：新片刮削时同步补演员资料——入库当场补齐简介/生日/身材/头像，不再等次日后台回填；修复 Actress.db 只读挂载打不开与 Wikidata 限流 429，洋人/冷门演员资料与中文简介恢复；两个回填任务改用独立尝试时间字段，互不挤占队列。
 >
 > 2.4.8：**根治 PostgreSQL advisory 事务锁泄漏**——会话异常时强制回滚并归还连接；取源归因写独立短事务、入库后立刻提交，NFO/图片慢 IO 不再抱着写锁；演员同步的 AvBase 网络查询移出写锁；修正解题器地址为实际可用端口。
 >
@@ -53,13 +57,13 @@ immortal 不负责播放，负责「片子进库之前和之后的所有麻烦�
 ### 方式一：直接拉镜像（推荐）
 
 ```bash
-docker pull zibuqingyan/immortal:2.4.8
+docker pull zibuqingyan/immortal:2.4.12
 ```
 
-然后 `deploy/docker-compose.yml` 里把 `image:` 改成 `zibuqingyan/immortal:2.4.8`，或本地打 tag：
+然后 `deploy/docker-compose.yml` 里把 `image:` 改成 `zibuqingyan/immortal:2.4.12`，或本地打 tag：
 
 ```bash
-docker tag zibuqingyan/immortal:2.4.8 immortal:2.4.8
+docker tag zibuqingyan/immortal:2.4.12 immortal:2.4.12
 ```
 
 ### 方式二：离线包
@@ -69,8 +73,8 @@ docker tag zibuqingyan/immortal:2.4.8 immortal:2.4.8
 ## 三步启动
 
 ```bash
-docker pull zibuqingyan/immortal:2.4.8
-#   或： gunzip -c immortal-2.4.8-image.tar.gz | docker load
+docker pull zibuqingyan/immortal:2.4.12
+#   或： gunzip -c immortal-2.4.12-image.tar.gz | docker load
 cp .env.example .env && vi .env   # 改 MEDIA_DIR 与 POSTGRES_PASSWORD
 docker compose up -d && docker compose ps
 ```
@@ -122,6 +126,10 @@ NFO 必须与视频同名（`ABC-123.mp4` ↔ `ABC-123.nfo`）。
 
 | 版本 | 要点 |
 |---|---|
+| 2.4.12 | 修复 Wikidata 站点链接 URL 拼接（sitelink 只有 title 无 url，改用 title 自拼），演员中文简介彻底打通 |
+| 2.4.11 | 修复 Wikidata 维基链接键名（wiki_zh 等）与摘要 URL 解析（语言码取域名、标题 unquote） |
+| 2.4.10 | 修复 Wikidata 代理回退：系统代理为空时改用 SCRAPE_PROXY，避免国内直连超时 |
+| 2.4.9 | **新片刮削时同步补演员资料**：入库当场补齐简介/生日/身材/头像，不再等次日后台回填；修复 Actress.db 只读挂载打不开、Wikidata 限流 429；两个回填任务改用独立尝试时间字段互不挤占 |
 | 2.4.8 | **根治 PostgreSQL advisory 事务锁泄漏**：会话异常时强制回滚、无条件归还连接，不再长期持有 2001001/2001002；取源归因改独立短事务、入库后立刻提交；演员同步的 AvBase 网络查询移到写锁之外；修正解题器地址为实际可用的 FlareSolverr 端口 |
 | 2.4.7 | 灵源谱停用开关与字段屏蔽大小写兼容；修复取源顺序/字段绑定二选一被清空；接通敕令递归与文件过滤；溯源录失败返回 fail_reason/fail_stage；群芳谱完整度按全体字段填充率、首开后台建索引；cookies 脱敏、设置键白名单、今日按北京时间 |
 | 2.4.5 | 修复敕令坛重跑、群芳谱同步 Emby、清理空目录、任务暂停/取消/续跑落库等问题；收紧路径安全；修复多版本清理连坐删除保留版本 NFO/字幕 |
