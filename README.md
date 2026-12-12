@@ -2,12 +2,12 @@
 
 > 影视元数据 / 订阅 / 刮削管理面板。Docker 一键部署，前端已内置，无需编译。
 >
-> 维护者：**子不轻言** · 当前版本 **2.4.12**
+> 维护者：**子不轻言** · 当前版本 **2.4.13**
 >
 > Docker Hub：**[zibuqingyan/immortal](https://hub.docker.com/r/zibuqingyan/immortal)**
 > [![Docker Pulls](https://img.shields.io/docker/pulls/zibuqingyan/immortal)](https://hub.docker.com/r/zibuqingyan/immortal)
 > [![Docker Version](https://img.shields.io/docker/v/zibuqingyan/immortal?sort=semver)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
-> [![Image Size](https://img.shields.io/docker/image-size/zibuqingyan/immortal/2.4.12)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
+> [![Image Size](https://img.shields.io/docker/image-size/zibuqingyan/immortal/2.4.13)](https://hub.docker.com/r/zibuqingyan/immortal/tags)
 
 ---
 
@@ -57,10 +57,10 @@ immortal 不负责播放，负责「片子进库之前和之后的所有麻烦�
 ### 方式一：直接拉镜像（推荐）
 
 ```bash
-docker pull zibuqingyan/immortal:2.4.12
+docker pull zibuqingyan/immortal:2.4.13
 ```
 
-然后 `deploy/docker-compose.yml` 里把 `image:` 改成 `zibuqingyan/immortal:2.4.12`，或本地打 tag：
+然后 `deploy/docker-compose.yml` 里把 `image:` 改成 `zibuqingyan/immortal:2.4.13`，或本地打 tag：
 
 ```bash
 docker tag zibuqingyan/immortal:2.4.12 immortal:2.4.12
@@ -73,8 +73,8 @@ docker tag zibuqingyan/immortal:2.4.12 immortal:2.4.12
 ## 三步启动
 
 ```bash
-docker pull zibuqingyan/immortal:2.4.12
-#   或： gunzip -c immortal-2.4.12-image.tar.gz | docker load
+docker pull zibuqingyan/immortal:2.4.13
+#   或： gunzip -c immortal-2.4.13-image.tar.gz | docker load
 cp .env.example .env && vi .env   # 改 MEDIA_DIR 与 POSTGRES_PASSWORD
 docker compose up -d && docker compose ps
 ```
@@ -126,6 +126,7 @@ NFO 必须与视频同名（`ABC-123.mp4` ↔ `ABC-123.nfo`）。
 
 | 版本 | 要点 |
 |---|---|
+| 2.4.13 | **多演员目录规则对齐 MDC 存量**：演员名用逗号拼成一个目录（`A,B/番号`），4 人及以上统一进 `多人作品`，不再生成多级演员目录；重新刮削改为更新原记录，不再每次新增；修复重刮「整理未执行」——源文件已被上一轮整理搬走时自动定位库内现有视频继续整理，不再出现同一番号两条；手机端底部导航按 6 项等分，「更多」按钮不再被裁 |
 | 2.4.12 | 修复 Wikidata 站点链接 URL 拼接（sitelink 只有 title 无 url，改用 title 自拼），演员中文简介彻底打通 |
 | 2.4.11 | 修复 Wikidata 维基链接键名（wiki_zh 等）与摘要 URL 解析（语言码取域名、标题 unquote） |
 | 2.4.10 | 修复 Wikidata 代理回退：系统代理为空时改用 SCRAPE_PROXY，避免国内直连超时 |
