@@ -1,6 +1,6 @@
 services:
   immortal:
-    image: zibuqingyan/immortal:2.4.12
+    image: zibuqingyan/immortal:2.4.13
     container_name: immortal
     ports:
       - "${WEB_PORT:-8000}:8000"
